@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>东北林业大学问答系统</title>
+  <style>
+    body {
+      font-family: 'Microsoft YaHei', sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #121212;
+      color: #eee;
+      overflow-x: hidden;
+      padding-bottom: 80px; /* 底部公告留空间 */
+    }
+    h1 {
+      text-align: center;
+      color: #fff;
+    }
+    form {
+      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      text-align: center;
+    }
+    .search-container {
+      position: relative;
+      width: 100%;
+      max-width: 800px;  
+      margin: 0 auto;    
+    }
+    .search-input {
+      width: 100%;
+      height: 75px; 
+      padding: 12px 50px 12px 20px; 
+      font-size: 20px; 
+      border: none;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      outline: none;
+      backdrop-filter: blur(10px);
+      box-sizing: border-box;
+    }
+    .search-input::placeholder {
+      color: #ccc;
+    }
+    .search-icon {
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      font-size: 22px;
+      color: #ccc;
+      user-select: none;
+    }
+    button {
+      padding: 0 30px;
+      font-size: 18px;
+      background-color: #a66dd4;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.2s;
+      margin-top: 20px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+      height: 60px; /* 和输入框高度统一 */
+      min-width: 150px; /* 按钮宽度加大 */
+      line-height: 60px; /* 让文字垂直居中 */
+    }
+    button:hover {
+      background-color: #935dc2;
+      transform: scale(1.05);
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      opacity: 0;
+      transform: translateY(50px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .card.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .answer {
+      border-left: 5px solid #a66dd4;
+      background: rgba(166, 109, 212, 0.1);
+      min-height: 50px;
+      white-space: pre-wrap; /* 保持换行 */
+    }
+    .answer.green-border {
+      border-left-color: #4CAF50; /* 绿色 */
+    }
+    .section-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #aaa;
+    }
+    .sources .source-item {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    .url, .pages {
+      word-break: break-all;
+    }
+    strong {
+      color: #d2b3ff;
+    }
+
+    /* Typing 动画 */
+    .typing {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 16px;
+      color: #aaa;
+    }
+    .dot {
+      height: 8px;
+      width: 8px;
+      background-color: #aaa;
+      border-radius: 50%;
+      opacity: 0.4;
+      animation: blink 1.4s infinite both;
+    }
+    .dot:nth-child(1) { animation-delay: 0s; }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink {
+      0%, 80%, 100% { opacity: 0.4; }
+      40% { opacity: 1; }
+    }
+
+    /* 公告样式 调小整体尺寸 */
+    .notice {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 900px;
+      width: 90%;
+      background: #a66dd4;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(166, 109, 212, 0.7);
+      font-size: 14px;
+      z-index: 1000;
+      box-sizing: border-box;
+    }
+    .notice-icon {
+      font-size: 20px;
+      margin-right: 10px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .notice-content {
+      flex: 1;
+      line-height: 1.3;
+    }
+  </style>
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <h1>🌳 东北林业大学问答系统</h1>
+
+  <form id="qa-form">
+    <div class="search-container">
+      <input type="text" id="question" class="search-input" placeholder="输入想问的问题或关键词等" autocomplete="off" />
+      <i class="fas fa-search search-icon"></i>
+    </div>
+    <button type="submit">提问</button>
+  </form>
+
+  <div class="card answer" id="answer"></div>
+
+  <div class="card" id="url-card">
+    <div class="section-title">🔗 相关 URL：</div>
+    <div class="url" id="url"></div>
+  </div>
+
+  <div class="card" id="pages-card">
+    <div class="section-title">📄 相关页码：</div>
+    <div class="pages" id="pages"></div>
+  </div>
+
+  <div class="card sources" id="sources-card">
+    <div class="section-title">🔍 检索到的相似问题：</div>
+    <div id="sources"></div>
+  </div>
+
+  <!-- 底部公告组件 -->
+  <div id="notice" class="notice">
+    <div class="notice-icon">⚠️</div>
+    <div class="notice-content">
+      内容由AI生成仅供参考
+    </div>
+  </div>
+
+  <script>
+    const answerDiv = document.getElementById('answer');
+    const urlCard = document.getElementById('url-card');
+    const pagesCard = document.getElementById('pages-card');
+    const sourcesCard = document.getElementById('sources-card');
+
+    document.getElementById('qa-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const question = document.getElementById('question').value.trim();
+      if (!question) {
+        alert('请输入问题');
+        return;
+      }
+
+      // 重置所有窗口隐藏及样式
+      answerDiv.classList.remove('show', 'green-border');
+      urlCard.classList.remove('show');
+      pagesCard.classList.remove('show');
+      sourcesCard.classList.remove('show');
+
+      // 显示“输入中”Typing 动画
+      showTyping();
+
+      // 显示回答窗口
+      answerDiv.classList.add('show');
+
+      const formData = new FormData();
+      formData.append('question', question);
+
+      try {
+        const response = await fetch('/ask', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+
+        // 清空回答区，开始打字机显示回答
+        answerDiv.innerHTML = "";
+        typeWriter(`✅ 回答：\n${data.answer}`, 0, 20, () => {
+          // 回答完成，回答窗口左侧紫色变绿色
+          answerDiv.classList.add('green-border');
+
+          // 依次显示其余卡片
+          showExtraCards(data);
+        });
+
+      } catch (err) {
+        answerDiv.innerHTML = "❌ 出错了，请稍后再试。";
+        console.error(err);
+      }
+    });
+
+    function showTyping() {
+      answerDiv.innerHTML = `
+        <div class="typing">
+          <span>输入中</span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      `;
+    }
+
+    function typeWriter(text, i, speed, callback) {
+      if (i < text.length) {
+        answerDiv.innerHTML += text.charAt(i);
+        setTimeout(() => typeWriter(text, i + 1, speed, callback), speed);
+      } else if (callback) {
+        callback();
+      }
+    }
+
+    async function showExtraCards(data) {
+      await delay(200);
+      document.getElementById('url').innerText = data.url || '';
+      urlCard.classList.add('show');
+
+      await delay(200);
+      document.getElementById('pages').innerText = data.pages || '';
+      pagesCard.classList.add('show');
+
+      await delay(200);
+      const sourcesDiv = document.getElementById('sources');
+      sourcesDiv.innerHTML = "";
+      (data.sources || []).forEach(item => {
+        sourcesDiv.innerHTML += `
+          <div class="source-item">
+            <strong>ID:</strong> ${item.id}<br>
+            <strong>问题:</strong> ${item.question}<br>
+            <strong>答案:</strong> ${item.answer}<br>
+            <strong>相似度:</strong> ${item.similarity.toFixed(4)}<br>
+          </div>
+        `;
+      });
+      sourcesCard.classList.add('show');
+    }
+
+    function delay(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // 公告 3 秒后自动隐藏
+    setTimeout(() => {
+      const notice = document.getElementById('notice');
+      if (notice) notice.style.display = 'none';
+    }, 3000);
+  </script>
+</body>
+</html>

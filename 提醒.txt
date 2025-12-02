@@ -1,0 +1,2 @@
+RAG_fastAPI的终端运行代码：uvicorn RAG_fastAPI:app --reload --host 0.0.0.0 --port 8000
+本机访问用 http://localhost:8000 或 http://127.0.0.1:8000
